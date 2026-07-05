@@ -264,15 +264,16 @@
             flex-shrink: 0;
         }
 
-        .wrist-size-container {
-            padding: 0 20px 15px;
+                .wrist-size-container {
+            padding: 0 10px 15px; /* Padding réduit sur les côtés */
             border-bottom: 1px solid var(--border);
             margin-bottom: 10px;
             flex-shrink: 0;
             display: flex;
             align-items: center;
             justify-content: space-between; 
-            gap: 10px;
+            gap: 8px;
+            flex-wrap: wrap; /* Permet de passer à la ligne si vraiment trop petit */
         }
 
         .rotate-btn {
@@ -299,28 +300,58 @@
 
         .wrist-buttons {
             display: flex;
-            gap: 8px;
+            gap: 5px; /* Espace réduit entre les tailles */
             justify-content: center;
-            flex-grow: 1; 
+            flex-grow: 1;
+            flex-shrink: 1;
+            overflow-x: auto; /* Défilement horizontal si manque de place */
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
+        .wrist-buttons::-webkit-scrollbar { display: none; } /* Cache la barre de scroll */
 
         .wrist-btn {
             flex-shrink: 0;
-            padding: 5px 14px; 
+            padding: 6px 10px; /* Padding réduit pour faire tenir les 5 boutons */
             background: var(--bg-color);
             border: 1px solid var(--border);
             border-radius: 16px;
             cursor: pointer;
-            font-size: 13px;
+            font-size: 12px; /* Police légèrement plus petite */
             font-weight: 600;
             color: var(--text-muted);
             transition: all 0.2s;
+            white-space: nowrap; /* Empêche le texte de passer à la ligne */
         }
 
         .wrist-btn.active {
             background: var(--accent);
             color: var(--tag-text);
             border-color: var(--accent);
+        }
+
+        .order-btn {
+            height: 36px;
+            padding: 0 12px; /* Padding réduit */
+            flex-shrink: 0;
+            border: none;
+            border-radius: 18px;
+            background: var(--success-color);
+            color: #fff;
+            font-size: 12px; /* Police légèrement plus petite */
+            font-weight: 800;
+            cursor: pointer;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(39, 174, 96, 0.3);
+            transition: transform 0.1s;
+            white-space: nowrap;
+        }
+
+        .order-btn:active {
+            transform: scale(0.95);
         }
 
         .order-btn {
@@ -597,12 +628,11 @@
 
     <script>
         const beadsData = [
-            { id: 1, name: "Citrine Quartz", price: 4.50, img: "https://z-cdn-media.chatglm.cn/files/bfc0c771-f9fc-40c2-991d-ca457042fe32.png?auth_key=1883212410-59a653514fb144e4850ec7d74dcd2906-0-3ca91be4d06fbd816dc7bec4cc89cf45", tag: "luxe" },
+            { id: 1, name: "Tiger's Eye", price: 4.50, img: "img/bead(1).png", tag: null },
             { id: 2, name: "Hematite", price: 3.00, img: "https://z-cdn-media.chatglm.cn/files/cadff274-d140-49be-aceb-a2f190a4ba53.png?auth_key=1883212410-616fa5c2952540f8b8213b25d0fec106-0-13477a3d02a4550785c76cc74b0d665b", tag: null },
-            { id: 3, name: "Celestine", price: 5.00, img: "https://z-cdn-media.chatglm.cn/files/3224336c-c90b-4384-bf01-3e8ac930441d.png?auth_key=1883212410-7e043689161c48c894b15111c3fd5f70-0-c741de5a0adc12b1e62d0ef0eacab4dc", tag: "rare" },
-            { id: 4, name: "Aquamarine", price: 6.50, img: "https://z-cdn-media.chatglm.cn/files/6d6f80b0-99e6-40ca-a0a1-a4bd4d7a7b4b.png?auth_key=1883212410-b1580859e94a46ffaaf6d1b4d41b7900-0-03a57e6a0f441bfe1fbdd3edece98e99", tag: "luxe" },
-            { id: 5, name: "Tiger's Eye", price: 3.50, img: "https://z-cdn-media.chatglm.cn/files/eb21ca26-ae1f-4af5-9e3a-966671d6c6ef.png?auth_key=1883212410-421bbf4124c941a6ba637ae9f09640cb-0-0488fcc54d61c1a87f4f6334a5925af3", tag: "new" },
-            { id: 6, name: "Lapis Lazuli", price: 4.00, img: "https://z-cdn-media.chatglm.cn/files/6c564a0d-7ed2-4baf-bf43-5cfd5323dc60.png?auth_key=1883212410-5f9f968e8af64539b950649655ddc09f-0-c915dff8d30f9d792d2926d24b6f0366", tag: null }
+            { id: 3, name: "Sodalite", price: 5.00, img: "https://z-cdn-media.chatglm.cn/files/3224336c-c90b-4384-bf01-3e8ac930441d.png?auth_key=1883212410-7e043689161c48c894b15111c3fd5f70-0-c741de5a0adc12b1e62d0ef0eacab4dc", tag: "rare" },
+            { id: 4, name: "Labradorite", price: 6.50, img: "https://z-cdn-media.chatglm.cn/files/6d6f80b0-99e6-40ca-a0a1-a4bd4d7a7b4b.png?auth_key=1883212410-b1580859e94a46ffaaf6d1b4d41b7900-0-03a57e6a0f441bfe1fbdd3edece98e99", tag: "luxe" },
+            { id: 5, name: "Lapis Lazuli", price: 4.00, img: "https://z-cdn-media.chatglm.cn/files/6c564a0d-7ed2-4baf-bf43-5cfd5323dc60.png?auth_key=1883212410-5f9f968e8af64539b950649655ddc09f-0-c915dff8d30f9d792d2926d24b6f0366", tag: null }
         ];
 
         let MAX_BEADS = 19;
