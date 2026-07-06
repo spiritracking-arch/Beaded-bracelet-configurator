@@ -11,8 +11,10 @@
     <meta name="apple-mobile-web-app-title" content="Bracelet">
     <title>Bracelet Configurator</title>
 
-    <!-- Inline Manifest (Plus besoin de fichier externe) -->
-    <link rel="manifest" href='data:application/manifest+json,{"name":"Bracelet Configurator","short_name":"Bracelet","start_url":".","display":"standalone","background_color":"#f4f4f9","theme_color":"#8e44ad","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2745%27 fill=%27%238e44ad%27/%3E%3Ccircle cx=%2750%27 cy=%2710%27 r=%278%27 fill=%27%23fff%27/%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}'>
+    <!-- Manifest Intégré -->
+    <link rel="manifest" href="./manifest-en.json">
+    <link rel="icon" href="./icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="./icon-192.png">
 
     <style>
         :root {
@@ -64,30 +66,222 @@
             margin: 0 auto;
             background: var(--bg-color);
             position: relative;
+            overflow: hidden;
         }
 
-        /* --- PWA Install Button --- */
+        /* --- Tablette / Desktop : rendu façon "cadre téléphone" centré --- */
+        @media (min-width: 700px) {
+            body {
+                background: #e4e6ea;
+                padding: 0;
+                align-items: center;
+                justify-content: center;
+                overflow: auto;
+            }
+
+            .app-container {
+                height: min(100%, 900px);
+                max-height: 95vh;
+                max-height: 95dvh;
+                border-radius: 28px;
+                overflow: hidden;
+                box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+                border: 1px solid rgba(0,0,0,0.06);
+            }
+        }
+
+        /* --- Mobile en mode paysage : disposition côte à côte --- */
+        @media (max-height: 480px) and (orientation: landscape) {
+            body { overflow: auto; }
+
+            .app-container {
+                flex-direction: row;
+                max-width: 900px;
+                height: 100%;
+            }
+
+            .preview-panel {
+                flex: 1.1;
+                height: 100%;
+            }
+
+            .config-panel {
+                width: 45%;
+                min-width: 260px;
+                height: 100%;
+                border-radius: 24px 0 0 24px;
+                flex-shrink: 0;
+            }
+        }
+
+        /* --- Très petits écrans --- */
+        @media (max-width: 360px) {
+            .wrist-btn { padding: 7px 0; font-size: 12px; }
+            .order-btn-compact { font-size: 11px; padding: 0 8px; }
+            .bead-grid { padding: 5px 12px 16px; gap: 8px; }
+            .bead-card { padding: 10px; }
+            .pwa-install-btn .btn-label { display: none; }
+            .pwa-install-btn { padding: 0 10px; }
+        }
+
+        /* --- Bouton Installation PWA --- */
         .pwa-install-btn {
+            height: 38px;
+            flex-shrink: 0;
+            border-radius: 19px;
+            border: 1.5px solid #c9a227;
+            background: linear-gradient(180deg, #1a1a1a 0%, #000000 100%);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.25), inset 0 0 0 1px rgba(201, 162, 39, 0.25);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 13px 0 11px;
+            white-space: nowrap;
+        }
+
+        .pwa-install-btn svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            color: #d4af37;
+        }
+
+        .pwa-install-btn .btn-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: #d4af37;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        /* --- Menu hamburger --- */
+        .hamburger-btn {
             position: absolute;
             top: 15px;
             right: 15px;
-            z-index: 50;
-            background: var(--primary);
-            color: #fff;
-            border: none;
-            border-radius: 20px;
-            padding: 8px 14px;
-            font-size: 12px;
-            font-weight: 700;
+            z-index: 55;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid rgba(0,0,0,0.1);
+            background: #ffffff;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+            cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 5px;
-            cursor: pointer;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
-            display: none; /* Masqué par défaut, affiché par le JS si besoin */
+            justify-content: center;
+            gap: 4px;
+            flex-direction: column;
         }
 
-        /* --- Central Section --- */
+        .hamburger-btn span {
+            display: block;
+            width: 16px;
+            height: 2px;
+            border-radius: 2px;
+            background: var(--primary);
+            transition: all 0.25s ease;
+        }
+
+        .hamburger-btn.active span:nth-child(1) {
+            transform: translateY(6px) rotate(45deg);
+        }
+        .hamburger-btn.active span:nth-child(2) {
+            opacity: 0;
+        }
+        .hamburger-btn.active span:nth-child(3) {
+            transform: translateY(-6px) rotate(-45deg);
+        }
+
+        .side-menu-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 90;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .side-menu-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .side-menu-panel {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 78%;
+            max-width: 280px;
+            background: #fff;
+            box-shadow: -8px 0 30px rgba(0,0,0,0.15);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .side-menu-overlay.active .side-menu-panel {
+            transform: translateX(0);
+        }
+
+        .side-menu-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .side-menu-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .side-menu-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--bg-color);
+            color: var(--text-muted);
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .side-menu-links {
+            list-style: none;
+            padding: 8px 0;
+            overflow-y: auto;
+        }
+
+        .side-menu-links li a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+            text-decoration: none;
+            transition: background 0.15s;
+        }
+
+        .side-menu-links li a:active {
+            background: var(--bg-color);
+        }
+
+        /* --- Section Centrale --- */
         .preview-panel {
             flex: 1;
             background: var(--preview-gradient);
@@ -165,6 +359,24 @@
             box-shadow: none;
         }
 
+        .center-logo {
+            position: absolute;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+            border: 2px solid #ffffff;
+            pointer-events: none;
+            z-index: 2;
+            background: #fff;
+        }
+
+        .center-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
         .counter {
             position: absolute;
             top: 15px;
@@ -182,7 +394,7 @@
 
         .overlay-controls {
             position: absolute;
-            bottom: 15px;
+            bottom: 10px;
             left: 0;
             width: 100%;
             z-index: 5;
@@ -196,12 +408,12 @@
         }
 
         .total-price {
-            font-size: 16px; 
+            font-size: 15px; 
             color: var(--accent);
             font-weight: 800;
             background: rgba(255,255,255,0.95);
-            padding: 12px 16px;
-            border-radius: 20px;
+            padding: 9px 14px;
+            border-radius: 18px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.05);
             border: 1px solid var(--border);
             flex-shrink: 0;
@@ -214,28 +426,51 @@
         }
 
         .reset-btn-inline {
-            height: 44px;
-            padding: 0 16px;
+            height: 38px;
+            padding: 0 14px;
             background: rgba(255,255,255,0.95);
             border: 1px solid var(--border);
             box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-            border-radius: 22px;
+            border-radius: 19px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 800;
             color: #e74c3c;
             text-transform: uppercase;
         }
 
+        .rotate-btn {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,0.95);
+            color: var(--text-muted);
+            font-size: 17px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+        }
+
+        .rotate-btn.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
         .status-message {
-            font-size: 16px;
+            font-size: 14px;
             font-weight: 700;
             color: var(--success-color);
-            height: 20px;
-            margin-top: 10px;
+            height: 16px;
+            margin-top: 6px;
             text-shadow: 0 1px 2px rgba(255,255,255,0.8);
             text-align: center;
         }
@@ -253,6 +488,8 @@
             flex-shrink: 0;
             z-index: 20;
             padding-bottom: env(safe-area-inset-bottom);
+            container-type: inline-size;
+            container-name: config;
         }
 
         .drag-handle {
@@ -264,64 +501,36 @@
             flex-shrink: 0;
         }
 
-                .wrist-size-container {
-            padding: 0 10px 15px; /* Padding réduit sur les côtés */
+        .control-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 16px 14px;
             border-bottom: 1px solid var(--border);
             margin-bottom: 10px;
             flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: space-between; 
-            gap: 8px;
-            flex-wrap: wrap; /* Permet de passer à la ligne si vraiment trop petit */
-        }
-
-        .rotate-btn {
-            width: 36px;
-            height: 36px;
-            flex-shrink: 0;
-            border-radius: 50%;
-            border: 1px solid var(--border);
-            background: var(--bg-color);
-            color: var(--text-muted);
-            font-size: 18px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s;
-        }
-
-        .rotate-btn.active {
-            background: var(--accent);
-            color: #fff;
-            border-color: var(--accent);
         }
 
         .wrist-buttons {
             display: flex;
-            gap: 5px; /* Espace réduit entre les tailles */
-            justify-content: center;
-            flex-grow: 1;
-            flex-shrink: 1;
-            overflow-x: auto; /* Défilement horizontal si manque de place */
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+            gap: 6px;
+            flex: 1 1 auto;
+            min-width: 0;
         }
-        .wrist-buttons::-webkit-scrollbar { display: none; } /* Cache la barre de scroll */
 
         .wrist-btn {
-            flex-shrink: 0;
-            padding: 6px 10px; /* Padding réduit pour faire tenir les 5 boutons */
+            flex: 1 1 0;
+            min-width: 0;
+            padding: 9px 0;
             background: var(--bg-color);
             border: 1px solid var(--border);
-            border-radius: 16px;
+            border-radius: 14px;
             cursor: pointer;
-            font-size: 12px; /* Police légèrement plus petite */
-            font-weight: 600;
+            font-size: 13px;
+            font-weight: 700;
             color: var(--text-muted);
+            text-align: center;
             transition: all 0.2s;
-            white-space: nowrap; /* Empêche le texte de passer à la ligne */
         }
 
         .wrist-btn.active {
@@ -330,51 +539,49 @@
             border-color: var(--accent);
         }
 
-        .order-btn {
-            height: 36px;
-            padding: 0 12px; /* Padding réduit */
+        .order-btn-compact {
             flex-shrink: 0;
+            height: 38px;
+            padding: 0 14px;
             border: none;
-            border-radius: 18px;
+            border-radius: 14px;
             background: var(--success-color);
             color: #fff;
-            font-size: 12px; /* Police légèrement plus petite */
+            font-size: 12px;
             font-weight: 800;
             cursor: pointer;
             text-transform: uppercase;
             display: flex;
             align-items: center;
-            justify-content: center;
-            box-shadow: 0 2px 8px rgba(39, 174, 96, 0.3);
-            transition: transform 0.1s;
+            gap: 6px;
             white-space: nowrap;
-        }
-
-        .order-btn:active {
-            transform: scale(0.95);
-        }
-
-        .order-btn {
-            height: 36px;
-            padding: 0 20px;
-            flex-shrink: 0;
-            border: none;
-            border-radius: 18px;
-            background: var(--success-color);
-            color: #fff;
-            font-size: 13px;
-            font-weight: 800;
-            cursor: pointer;
-            text-transform: uppercase;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 2px 8px rgba(39, 174, 96, 0.3);
+            box-shadow: 0 3px 10px rgba(39, 174, 96, 0.35);
             transition: transform 0.1s;
         }
 
-        .order-btn:active {
-            transform: scale(0.95);
+        .order-btn-compact:active {
+            transform: scale(0.96);
+        }
+
+        .order-btn-compact .cart-icon {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            color: #fff;
+        }
+
+        .order-btn-compact .order-price {
+            font-size: 11px;
+            font-weight: 800;
+            background: rgba(255,255,255,0.2);
+            padding: 2px 7px;
+            border-radius: 8px;
+        }
+
+        /* Sur les écrans très étroits, ne garder que l'icône + le prix */
+        @media (max-width: 370px) {
+            .order-btn-compact .btn-label { display: none; }
+            .order-btn-compact { padding: 0 10px; }
         }
 
         .bead-grid {
@@ -384,6 +591,14 @@
             overflow-y: auto;
             padding: 5px 20px 20px; 
             -webkit-overflow-scrolling: touch;
+        }
+
+        /* Plus de colonnes quand le panneau (pas juste l'écran) offre assez de place */
+        @container config (min-width: 460px) {
+            .bead-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        @container config (min-width: 640px) {
+            .bead-grid { grid-template-columns: repeat(4, 1fr); }
         }
 
         .bead-card {
@@ -396,6 +611,7 @@
             cursor: pointer;
             transition: transform 0.1s;
             position: relative;
+            min-width: 0;
         }
 
         .bead-card:active {
@@ -429,10 +645,10 @@
         }
 
         .tag-rare { background: #9b59b6; }
-        .tag-luxe { background: #f1c40f; color: #333; }
+        .tag-luxury { background: #f1c40f; color: #333; }
         .tag-new { background: #2ecc71; }
 
-        /* --- Modals --- */
+        /* --- Modales --- */
         .modal-overlay {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
@@ -533,6 +749,7 @@
             font-size: 14px;
             color: var(--text-main);
             line-height: 1.5;
+            text-align: left;
         }
         .ios-instructions span {
             display: inline-block;
@@ -549,11 +766,27 @@
 <body>
 
     <div class="app-container">
-        
-        <!-- PWA Install Button -->
-        <button class="pwa-install-btn" id="pwaInstallBtn">
-            📲 Install
+
+        <!-- Bouton Menu Hamburger -->
+        <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMenu()" aria-label="Open menu">
+            <span></span><span></span><span></span>
         </button>
+
+        <!-- Menu latéral -->
+        <div class="side-menu-overlay" id="sideMenuOverlay" onclick="closeMenuOnOverlay(event)">
+            <div class="side-menu-panel">
+                <div class="side-menu-header">
+                    <span class="side-menu-title">Menu</span>
+                    <button class="side-menu-close" onclick="toggleMenu()" aria-label="Close menu">✕</button>
+                </div>
+                <ul class="side-menu-links">
+                    <li><a href="#">Resources</a></li>
+                    <li><a href="#">Blog</a></li>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </div>
+        </div>
 
         <div class="preview-panel">
             <div class="counter"><span id="beadCount">0</span> / <span id="maxBeads">19</span> beads</div>
@@ -561,8 +794,17 @@
             
             <div class="overlay-controls">
                 <div class="bottom-bar">
-                    <div class="total-price" id="totalPrice">$0.00</div>
+                    <div class="total-price" id="totalPrice">0.00 €</div>
                     <div class="action-buttons">
+                        <!-- Bouton Installation PWA -->
+                        <button class="pwa-install-btn" id="pwaInstallBtn" aria-label="Install app">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="7" y="2" width="10" height="20" rx="2" stroke="currentColor" stroke-width="2"/>
+                                <line x1="11" y1="18" x2="13" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            <span class="btn-label">Install</span>
+                        </button>
+                        <button class="rotate-btn" id="rotateBtn" onclick="toggleRotation()" aria-label="Toggle rotation">↻</button>
                         <button class="reset-btn-inline" onclick="resetBracelet()">Reset</button>
                     </div>
                 </div>
@@ -572,10 +814,8 @@
 
         <div class="config-panel">
             <div class="drag-handle"></div>
-            
-            <div class="wrist-size-container">
-                <button class="rotate-btn" id="rotateBtn" onclick="toggleRotation()">↻</button>
-                
+
+            <div class="control-bar">
                 <div class="wrist-buttons">
                     <button class="wrist-btn" onclick="changeWristSize(14, this)">14cm</button>
                     <button class="wrist-btn" onclick="changeWristSize(16, this)">16cm</button>
@@ -583,8 +823,13 @@
                     <button class="wrist-btn" onclick="changeWristSize(21, this)">21cm</button>
                     <button class="wrist-btn" onclick="changeWristSize(23, this)">23cm</button>
                 </div>
-                
-                <button class="order-btn" onclick="openCheckout()">Order</button>
+                <button class="order-btn-compact" onclick="openCheckout()">
+                    <svg class="cart-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 3h2l.4 2M7 13h10l3.6-8H5.4M7 13L5.4 5M7 13l-1.5 3H18M9 20a1 1 0 100-2 1 1 0 000 2zM18 20a1 1 0 100-2 1 1 0 000 2z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="btn-label">Order</span>
+                    <span class="order-price" id="orderPrice">0.00 €</span>
+                </button>
             </div>
 
             <div class="bead-grid" id="beadGrid"></div>
@@ -592,10 +837,10 @@
 
     </div>
 
-    <!-- Checkout Modal -->
+    <!-- Modale de Commande -->
     <div class="modal-overlay" id="checkoutModal">
         <div class="modal-content">
-            <h3>Finalize Order</h3>
+            <h3>Complete your order</h3>
             <div class="checkout-recap" id="checkoutRecap"></div>
             
             <div class="form-group">
@@ -605,12 +850,12 @@
 
             <div class="checkout-actions">
                 <button class="cancel-btn" onclick="closeCheckout()">Cancel</button>
-                <button class="submit-btn" onclick="submitOrder()">Confirm Order</button>
+                <button class="submit-btn" onclick="submitOrder()">Confirm order</button>
             </div>
         </div>
     </div>
 
-    <!-- iOS Install Instructions Modal -->
+    <!-- Modale Instructions iOS -->
     <div class="modal-overlay" id="iosModal">
         <div class="modal-content">
             <h3>Install on iOS</h3>
@@ -628,32 +873,69 @@
 
     <script>
         const beadsData = [
-            { id: 1, name: "Tiger's Eye", price: 4.50, img: "img/bead(1).png", tag: null },
-            { id: 2, name: "Hematite", price: 3.00, img: "https://z-cdn-media.chatglm.cn/files/cadff274-d140-49be-aceb-a2f190a4ba53.png?auth_key=1883212410-616fa5c2952540f8b8213b25d0fec106-0-13477a3d02a4550785c76cc74b0d665b", tag: null },
-            { id: 3, name: "Sodalite", price: 5.00, img: "https://z-cdn-media.chatglm.cn/files/3224336c-c90b-4384-bf01-3e8ac930441d.png?auth_key=1883212410-7e043689161c48c894b15111c3fd5f70-0-c741de5a0adc12b1e62d0ef0eacab4dc", tag: "rare" },
-            { id: 4, name: "Labradorite", price: 6.50, img: "https://z-cdn-media.chatglm.cn/files/6d6f80b0-99e6-40ca-a0a1-a4bd4d7a7b4b.png?auth_key=1883212410-b1580859e94a46ffaaf6d1b4d41b7900-0-03a57e6a0f441bfe1fbdd3edece98e99", tag: "luxe" },
-            { id: 5, name: "Lapis Lazuli", price: 4.00, img: "https://z-cdn-media.chatglm.cn/files/6c564a0d-7ed2-4baf-bf43-5cfd5323dc60.png?auth_key=1883212410-5f9f968e8af64539b950649655ddc09f-0-c915dff8d30f9d792d2926d24b6f0366", tag: null }
+            { id: 1, name: "Citrine", price: 1.50, img: "img/bead (8).png", tag: "luxe" },
+            { id: 2, name: "Hematite", price: 1.00, img: "img/bead (34).png", tag: "Metal" },
+            { id: 3, name: "Sodalite", price: 1.10, img: "img/bead (3).png", tag: "rare" },
+            { id: 4, name: "Fluorite", price: 6.50, img: "img/bead (19).png", tag: "luxe" },
+            { id: 5, name: "Tiger's Eye", price: 1.00, img: "img/bead (5).png", tag: "" },
+            { id: 6, name: "Lapis-Lazuli", price: 1.70, img: 'img/bead (14).png', tag: "" },
+
+            { id: 7, name: "Malachite", price: 2.30, img: "img/bead (9).png", tag: "rare" },
+            { id: 8, name: "Rose Quartz", price: 1.90, img: "img/bead (12).png", tag: null },
+            { id: 9, name: "Imp. Jade", price: 4.40, img: "img/bead (13).png", tag: "rare" },
+            { id: 10, name: "Turquoise", price: 0.80, img: "img/bead (10).png", tag: "" },
+            { id: 11, name: "Black Onyx", price: 0.80, img: "img/bead (11).png", tag: null },
+            { id: 12, name: "Lava Stone", price: 0.70, img: "img/bead (33).png", tag: null },
+            { id: 13, name: "S. Quartz", price: 1.50, img: "img/bead (27).png", tag: "rare" },
+            { id: 14, name: "Howlite", price: 0.50, img: "img/bead (30).png", tag: null },
+            { id: 15, name: "Labradorite", price: 2.00, img: "img/bead (7).png", tag: "new" },
+            { id: 16, name: "Obsidian", price: 0.90, img: "img/bead (6).png", tag: null },
+            { id: 17, name: "Cat's Eye", price: 1.60, img: "img/bead (29).png", tag: null },
+            { id: 18, name: "Carnelian", price: 2.50, img: "img/bead (4).png", tag: null },
+            { id: 19, name: "Red Jasper", price: 1.20, img: "img/bead (48).png", tag: null },
+            { id: 20, name: "Sodalite", price: 1.30, img: "img/bead (18).png", tag: "new" },
+            { id: 21, name: "Murano Glass", price: 5.80, img: "img/bead (28).png", tag: "new" },
+            { id: 22, name: "Blue Apatite", price: 2.80, img: "img/bead (47).png", tag: "new" },
+            { id: 23, name: "Aventurine", price: 1.90, img: "img/bead (46).png", tag: null },
+            { id: 24, name: "Rhodonite", price: 1.20, img: "img/bead (44).png", tag: null },
+            { id: 25, name: "Amazonite", price: 1.70, img: "img/bead (43).png", tag: null },
+            { id: 26, name: "Pyrite", price: 1.00, img: "img/bead (42).png", tag: null },
+            { id: 27, name: "Freshwater Pearl", price: 1.10, img: "img/bead (41).png", tag: "" },
+            { id: 28, name: "Akoya Pearl", price: 7.40, img: "img/bead (1).png", tag: "luxe" },
+            { id: 29, name: "Mother-of-Pearl", price: 4.50, img: "img/bead (15).png", tag: "rare" },
+            { id: 30, name: "Larimar", price: 4.50, img: "img/bead (39).png", tag: "rare" },
         ];
 
+        const logoUrl = "img/logo.png";
         let MAX_BEADS = 19;
         let currentBracelet = new Array(MAX_BEADS).fill(null);
         let beadSize = 60;
-        const beadGap = 2; 
+        const beadGap = 1; 
         let isRotating = false; 
-        let deferredPrompt = null; // For PWA install
+        let deferredPrompt = null; // Pour l'installation PWA
 
-        // --- PWA Logic ---
+        // --- Logique PWA ---
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            document.getElementById('pwaInstallBtn').style.display = 'flex'; // Show button on Android
+        });
+
+        // Le bouton est visible par défaut ; on ne le masque que si l'app est déjà installée
+        window.addEventListener('load', () => {
+            const isStandaloneOnLoad = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+            if (isStandaloneOnLoad) {
+                document.getElementById('pwaInstallBtn').style.display = 'none';
+            }
         });
 
         document.getElementById('pwaInstallBtn').addEventListener('click', async () => {
             const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
             const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
 
-            if (isStandalone) return; // Already installed
+            if (isStandalone) {
+                document.getElementById('pwaInstallBtn').style.display = 'none';
+                return; // Déjà installé
+            }
 
             if (isIos) {
                 document.getElementById('iosModal').classList.add('active');
@@ -664,6 +946,10 @@
                     document.getElementById('pwaInstallBtn').style.display = 'none';
                 }
                 deferredPrompt = null;
+            } else {
+                // Navigateur sans invite native (ex: certains navigateurs desktop ou Android non-Chrome) :
+                // on affiche les mêmes instructions génériques que pour iOS.
+                document.getElementById('iosModal').classList.add('active');
             }
         });
 
@@ -671,13 +957,13 @@
             document.getElementById('iosModal').classList.remove('active');
         }
 
-        // Register Service Worker
+        // Enregistrement du Service Worker
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').then(reg => {
-                    console.log('SW registered:', reg);
+                navigator.serviceWorker.register('./sw-en.js').then(reg => {
+                    console.log('SW enregistré:', reg);
                 }).catch(err => {
-                    console.log('SW registration failed:', err);
+                    console.log('Échec SW:', err);
                 });
             });
         }
@@ -687,6 +973,30 @@
             const rotateBtn = document.getElementById('rotateBtn');
             rotateBtn.classList.toggle('active');
             drawBracelet(); 
+        }
+
+        // --- Menu hamburger ---
+        function toggleMenu() {
+            document.getElementById('sideMenuOverlay').classList.toggle('active');
+            document.getElementById('hamburgerBtn').classList.toggle('active');
+        }
+
+        function closeMenuOnOverlay(event) {
+            if (event.target.id === 'sideMenuOverlay') {
+                toggleMenu();
+            }
+        }
+
+        // Calcule l'espace réellement occupé en bas par les contrôles (overlay + message de statut),
+        // pour que le bracelet soit toujours aussi grand que possible sans jamais les chevaucher.
+        function getBottomMargin(container) {
+            const overlay = document.querySelector('.overlay-controls');
+            const gapBuffer = 10; // small breathing room between the beads and the buttons
+            if (!overlay) return 70;
+            const containerRect = container.getBoundingClientRect();
+            const overlayRect = overlay.getBoundingClientRect();
+            const spaceBelow = containerRect.bottom - overlayRect.top;
+            return Math.max(50, spaceBelow + gapBuffer);
         }
 
         function changeWristSize(size, btn) {
@@ -701,7 +1011,7 @@
             const rect = container.getBoundingClientRect();
             
             const topMargin = 30;
-            const bottomMargin = 70;
+            const bottomMargin = getBottomMargin(container);
             const sideMargin = 5;
             
             const availableWidth = rect.width - (sideMargin * 2);
@@ -724,7 +1034,7 @@
             const rect = container.getBoundingClientRect();
             
             const topMargin = 30;
-            const bottomMargin = 70;
+            const bottomMargin = getBottomMargin(container);
             const sideMargin = 5;
             
             const availableWidth = rect.width - (sideMargin * 2);
@@ -756,6 +1066,20 @@
             elastic.style.width = `${radius * 2}px`;
             elastic.style.height = `${radius * 2}px`;
             rotator.appendChild(elastic);
+
+            // Logo central fixe (ne tourne pas avec le bracelet)
+            const logoSize = Math.max(30, Math.min(70, radius * 0.7));
+            const logo = document.createElement('div');
+            logo.className = 'center-logo';
+            logo.style.width = `${logoSize}px`;
+            logo.style.height = `${logoSize}px`;
+            logo.style.left = `${centerX - logoSize / 2}px`;
+            logo.style.top = `${centerY - logoSize / 2}px`;
+            const logoImg = document.createElement('img');
+            logoImg.src = logoUrl;
+            logoImg.alt = "Logo";
+            logo.appendChild(logoImg);
+            container.appendChild(logo);
 
             for (let i = 0; i < MAX_BEADS; i++) {
                 const angle = (Math.PI * 2 * i) / MAX_BEADS - Math.PI / 2;
@@ -799,7 +1123,7 @@
                     <img src="${bead.img}" alt="${bead.name}">
                     <div class="bead-info">
                         <div class="bead-name">${bead.name}</div>
-                        <div class="bead-price">$${bead.price.toFixed(2)}</div>
+                        <div class="bead-price">${bead.price.toFixed(2)} €</div>
                     </div>
                 `;
                 grid.appendChild(card);
@@ -814,10 +1138,10 @@
             } else {
                 const status = document.getElementById('statusMessage');
                 status.style.color = '#e74c3c';
-                status.innerText = "Bracelet Full!";
+                status.innerText = "Bracelet Complete!";
                 setTimeout(() => {
                     status.style.color = '#27ae60';
-                    if(currentBracelet.every(b => b !== null)) status.innerText = "Bracelet Full!";
+                    if(currentBracelet.every(b => b !== null)) status.innerText = "Bracelet Complete!";
                     else status.innerText = "";
                 }, 1500);
             }
@@ -838,7 +1162,8 @@
             const count = currentBracelet.filter(b => b !== null).length;
             document.getElementById('beadCount').innerText = count;
             const totalPrice = currentBracelet.reduce((sum, bead) => sum + (bead ? bead.price : 0), 0);
-            document.getElementById('totalPrice').innerText = `$${totalPrice.toFixed(2)}`;
+            document.getElementById('totalPrice').innerText = `${totalPrice.toFixed(2)} €`;
+            document.getElementById('orderPrice').innerText = `${totalPrice.toFixed(2)} €`;
             const status = document.getElementById('statusMessage');
             if (count === MAX_BEADS) {
                 status.innerText = "Bracelet Complete!";
@@ -848,14 +1173,14 @@
             }
         }
 
-        // --- CHECKOUT LOGIC ---
+        // --- LOGIQUE DE COMMANDE ---
         function openCheckout() {
             const filledBeads = currentBracelet.filter(b => b !== null);
             const status = document.getElementById('statusMessage');
 
             if (filledBeads.length === 0) {
                 status.style.color = '#e74c3c';
-                status.innerText = "Please add at least one bead!";
+                status.innerText = "Add at least one bead!";
                 setTimeout(() => { status.innerText = ""; status.style.color = '#27ae60'; }, 2000);
                 return;
             }
@@ -867,7 +1192,7 @@
                 <p><strong>Size:</strong> ${MAX_BEADS} cm</p>
                 <p><strong>Number of beads:</strong> ${filledBeads.length}</p>
                 <p><strong>Composition:</strong> ${composition}</p>
-                <p style="margin-top:10px; font-size:16px;"><strong>Total Price:</strong> <span style="color:var(--accent)">$${totalPrice}</span></p>
+                <p style="margin-top:10px; font-size:16px;"><strong>Total Price:</strong> <span style="color:var(--accent)">${totalPrice} €</span></p>
             `;
 
             document.getElementById('checkoutModal').classList.add('active');
@@ -901,7 +1226,7 @@
                 email: email, 
                 "Wrist size": MAX_BEADS + " cm",
                 "Number of beads": filledBeads.length,
-                "Total price": "$" + totalPrice,
+                "Total price": totalPrice + " €",
                 "Bracelet composition": composition
             };
 
@@ -933,6 +1258,13 @@
         window.addEventListener('resize', () => {
             const activeBtn = document.querySelector('.wrist-btn.active');
             if(activeBtn) changeWristSize(MAX_BEADS, activeBtn);
+        });
+
+        window.addEventListener('orientationchange', () => {
+            setTimeout(() => {
+                const activeBtn = document.querySelector('.wrist-btn.active');
+                if(activeBtn) changeWristSize(MAX_BEADS, activeBtn);
+            }, 300);
         });
 
         window.addEventListener('load', () => {
