@@ -1,4 +1,4 @@
-[Loch Ness](https://lochness-paris.com/pwa/en)
+Crystal bracelet builder white label [Loch Ness](https://lochness-paris.com/pwa/en)
 
 Licence :
     cc-by-4.0 icon Creative Commons Attribution 4.0 International
